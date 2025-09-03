@@ -23,12 +23,16 @@
 
                 require("database.php");
 
-                $sql = "SELECT * FROM users WHERE email ='$email'";
-                $result = mysqli_query($conn, $sql);
-                $rowCount = mysqli_num_rows($result);
+                $sql = "SELECT * FROM users WHERE email = ?";
+                $stmt = mysqli_stmt_init($conn);
+                if (mysqli_stmt_prepare($stmt, $sql)) {
+                    mysqli_stmt_bind_param($stmt, "s", $email);
+                    mysqli_stmt_execute($stmt);
+                    mysqli_stmt_store_result($stmt);
 
-                if($rowCount > 0){
-                    array_push($errors,"E-Mail already exists!");
+                    if (mysqli_stmt_num_rows($stmt) > 0) {
+                        array_push($errors, "E-Mail is already taken!");
+                    }
                 }
 
                 if(empty($fullName) || empty($email) || empty($password) || empty($repeatPassword)){
